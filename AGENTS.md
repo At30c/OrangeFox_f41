@@ -16,4 +16,5 @@ Rules: those of HyOS990 (`AGENTS.md` there). Everything here in English; credit 
     `super` mapped, temperature sensors and charging, kernel log collector on CACHE; no kernel warning in dmesg.
   - Expected: `/data` is encrypted and stays closed (`Required key not available`); nothing on it was changed.
   - The USB drops once when the start-up ends and MTP is turned on; it is not a reboot (same boot count).
-  - Pending: screen and touch confirmed by the owner, Format Data, installing a ROM, the reboot redirection.
+  - Screen and touch confirmed by the owner, after the panel was blanked by the 2 minute timeout and woken again.
+  - Pending: Format Data, installing a ROM, the reboot redirection.
