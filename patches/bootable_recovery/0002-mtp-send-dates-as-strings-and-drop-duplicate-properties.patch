@@ -1,0 +1,50 @@
+From: At30c
+Subject: [PATCH] mtp: send dates as strings in property lists, drop duplicate properties
+
+GetObjectPropList wrote DateModified, DateAdded and OriginalReleaseDate with the
+uint64 type they are stored with, while MTP defines them as DateTime strings
+(getObjectPropertyValue already converted the first two). libmtp reads the value
+as a string pointer and crashes while opening the device (gvfs on Linux; the
+listing and transfers hang). Write them as strings, and stop adding artist,
+album name, duration and description a second time to every object.
+
+Found on the HyOS990 S20+ (30/11/2026): libmtp "Unpacking MTP OPL, size 326
+(prop_count 24)" followed by SIGSEGV in strlen inside LIBMTP_Open_Raw_Device.
+
+The date part (MtpStorage.cpp) is upstream since 11/12/2026 (331f5dae, "mtp: Send dates in
+GetObjectPropList as strings", by POQDavid) and was dropped here on 19/12/2026; only the duplicate
+properties remain.
+
+Applies to OrangeFox bootable/recovery, branch fox_12.1 (Apache-2.0).
+---
+diff --git a/mtp/ffs/mtp_MtpDatabase.cpp b/mtp/ffs/mtp_MtpDatabase.cpp
+index 399a60e..0026f1b 100755
+--- a/mtp/ffs/mtp_MtpDatabase.cpp
++++ b/mtp/ffs/mtp_MtpDatabase.cpp
+@@ -305,6 +305,11 @@ MtpResponseCode IMtpDatabase::getObjectPropertyValue(MtpObjectHandle handle,
+ 	packet.putString(date);
+ 	goto out;
+   }
++  // HyOS990: the original release date is a string in MTP; no real value is stored.
++  if (property == MTP_PROPERTY_ORIGINAL_RELEASE_DATE) {
++	packet.putString("");
++	goto out;
++  }
+ 
+   switch (type) {
+ 	case MTP_TYPE_INT8:
+diff --git a/mtp/ffs/node.cpp b/mtp/ffs/node.cpp
+index 7c57dc6..6ea84f0 100644
+--- a/mtp/ffs/node.cpp
++++ b/mtp/ffs/node.cpp
+@@ -139,8 +139,6 @@ void Node::addProperties(const std::string& path, int storageID) {
+ 	addProperty(MTP_PROPERTY_DURATION, 0, "", MTP_TYPE_UINT32);
+ 	addProperty(MTP_PROPERTY_GENRE, 0, "", MTP_TYPE_STR);
+ 	addProperty(MTP_PROPERTY_COMPOSER, 0, "", MTP_TYPE_STR);
+-	addProperty(MTP_PROPERTY_ARTIST, 0, "", MTP_TYPE_STR);
+-	addProperty(MTP_PROPERTY_ALBUM_NAME, 0, "", MTP_TYPE_STR);
+-	addProperty(MTP_PROPERTY_DURATION, 0, "", MTP_TYPE_UINT32);
+-	addProperty(MTP_PROPERTY_DESCRIPTION, 0, "", MTP_TYPE_STR);
++	// HyOS990: artist, album name, duration and description were added a second time here,
++	// so each object reported them twice in the property list.
+ }
