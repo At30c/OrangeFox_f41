@@ -1,0 +1,6 @@
+source=https://github.com/Parbindar7/android_kernel_samsung_universal9611
+commit=bfe8a25da774cfb87b26f67d6cdea66b81eecff1
+series=038f35d6078ab869b83ef59598978480643dd2e22b4137313a8951002a7912c0
+device=f41
+compiler=Android (8490178, based on r450784d) clang version 14.0.6 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)
+workflow_run=At30c/HyOS990 kernel-9611.yml 50638752709
