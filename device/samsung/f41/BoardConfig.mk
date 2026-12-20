@@ -71,16 +71,17 @@ BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
 # Properties
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
-# Partitions (the TWRP tree says 71102464 for recovery and LineageOS 71106560: the smaller one)
+# Partitions (from the stock F415F ZTO firmware, At30c/ShiStockModForSomeLowDevices target/m21s)
 BOARD_FLASH_BLOCK_SIZE := 131072
 BOARD_BOOTIMAGE_PARTITION_SIZE := 61865984
 BOARD_DTBOIMG_PARTITION_SIZE := 8388608
-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 71102464
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 71106560
 
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 
-# Dynamic partitions (LineageOS 24.0 values; the recovery itself reads the metadata of super)
+# Dynamic partitions (LineageOS 24.0 values; a repartitioned phone has a larger super, whose metadata the
+# recovery reads by itself)
 BOARD_SUPER_PARTITION_SIZE := 6836715520
 BOARD_SUPER_PARTITION_GROUPS := samsung_dynamic_partitions
 BOARD_SAMSUNG_DYNAMIC_PARTITIONS_SIZE := 6832521216

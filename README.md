@@ -1,10 +1,9 @@
 # OrangeFox for the Galaxy F41 and M21s (Exynos 9611) — HyOS990
 
-OrangeFox Recovery (`fox_12.1`) for the Samsung Galaxy F41 (SM-F415F, `f41`) and its Brazilian version, the Galaxy
-M21s (SM-M217F), for the first boots of the [HyOS990](https://github.com/At30c/HyOS990) port on Exynos 9611.
+OrangeFox Recovery (`fox_12.1`) for the Samsung Galaxy F41 (SM-F415F, `f41`) and the Galaxy M21s, the same phone
+sold in Brazil (also SM-F415F, ZTO), for the first boots of the [HyOS990](https://github.com/At30c/HyOS990) port on Exynos 9611.
 
-**Never run on a phone yet. Do not flash it unless you are testing with the project.** That the M21s starts with the
-F41 device tree is what its community reports; it was not checked here.
+**Never run on a phone yet. Do not flash it unless you are testing with the project.**
 
 - **Kernel:** LineageOS 24.0 4.14 (Parbindar7) with the HyOS990 series, built by HyOS990
   (`scripts/exynos9611_kernel.sh`): `device/samsung/f41/prebuilt/` (`origin.txt`, `SHA256SUMS`).
