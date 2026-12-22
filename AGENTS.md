@@ -90,5 +90,8 @@ Rules: those of HyOS990 (`AGENTS.md` there). Everything here in English; credit 
   - The keymaster logged its ICCC root of trust (`os_patchlevel 427`, boot and vendor 0), the bootloader info (202611,
     20261101, 20190101) and "swd_configure: invalid os_version or os_patchlevel"; no key upgrade in the recovery log.
   - `twrp` CLI commands queue behind the GUI: a `twrp mount` sent while the PIN page was open waited until the page closed.
-  - Pending: a system boot afterwards to confirm the keys still open `/data` there; fastbootd with the A/B slots (owner's
-    request: it needs a boot control HAL in the recovery, HyOS990 `scripts/bootctl_build.sh`, and ramdisk room).
+  - Key check (owner's approval): rebooted to the system, which booted on `_a` with `/data` on `dm-48`; `cmd lock_settings
+    verify` with the PIN unlocked user 0 (`sys.user.0.ce_available=true`, real names in `/data/media/0`). The recovery did
+    not break or upgrade the keys.
+  - Pending: fastbootd with the A/B slots (owner's request: it needs a boot control HAL in the recovery, HyOS990
+    `scripts/bootctl_build.sh`, and ramdisk room).
