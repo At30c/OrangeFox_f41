@@ -122,3 +122,9 @@ Rules: those of HyOS990 (`AGENTS.md` there). Everything here in English; credit 
     itself was set (`_a`). Fix: `<transport arch="64">passthrough</transport>`, and the workflow refuses a passthrough HAL
     without `arch` in the recovery manifests.
 
+- 22/12/2026 — **fastbootd sees the HyOS990 slots** (run 51040321553, commit `2a258e0`, image `e097e97b…`, ramdisk 16,399,680
+  bytes). Written from the previous recovery (read back equal; owner's approval). Recovery: keymaster, gatekeeper and health
+  running, no VINTF error, metadata decrypted (`dm-8`), `twrp decrypt <PIN>` opened user 0. `adb reboot fastboot` then:
+  `current-slot a`, `slot-count 2`, `has-slot:system yes`, `has-slot:boot no`, `slot-successful:a yes`/`b no`,
+  `slot-unbootable:b yes` (the misc table as left on 22/12), `snapshot-update-status none`; `fastboot reboot` booted the
+  system on `_a`. Nothing was written through fastboot. Next: the same in OrangeFox_y2s (owner's approval).
