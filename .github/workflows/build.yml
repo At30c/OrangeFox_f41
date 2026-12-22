@@ -83,6 +83,12 @@ jobs:
             lunch twrp_f41-eng || exit 1
             mka adbd recoveryimage || exit 1
           )
+          # S-Boot loads the ramdisk at 0x89000000 and writes the device tree at 0x8a000000: a ramdisk
+          # over 16 MiB is cut by it and the recovery panics at start-up (BoardConfig.mk, 22/12/2026).
+          # Boot image header v2: ramdisk size is the little-endian word at offset 16.
+          rd=$(od -An -t u4 -j 16 -N 4 out/target/product/f41/recovery.img | tr -d ' ')
+          echo "Ramdisk: $rd bytes, limit 16777216 ($((16777216 - rd)) bytes left)"
+          [ "$rd" -le 16777216 ] || { echo "Error: the ramdisk is larger than 16 MiB" >&2; exit 1; }
           cp out/target/product/f41/recovery.img "$GITHUB_WORKSPACE/release/OrangeFox_f41_recovery.img"
           for zip in out/target/product/f41/OrangeFox*.zip; do
             [ -f "$zip" ] && cp "$zip" "$GITHUB_WORKSPACE/release/"

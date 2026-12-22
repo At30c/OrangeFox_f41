@@ -56,3 +56,20 @@ Rules: those of HyOS990 (`AGENTS.md` there). Everything here in English; credit 
     only): the NDK build reads the real table (`_a` active and confirmed, CRC `d73fd87c`), and the phone's toybox `sed`
     turns the 13 fstab and 10 flags lines to `_b` and nothing else (also checked with GNU diff).
   - Not done: OrangeFox_y2s keeps its fixed `_a` names (could take the same tool).
+- 22/12/2026 — **That build (run 51005076472, commit `2223ab6`, image `d4c5c9b6…`) looped on the Samsung splash.** Written to
+  `recovery` from the system (root `dd`, read back equal; owner's approval), then `adb reboot recovery`: no adb, the phone
+  restarted on the splash. Previous recovery (`86652d4a…`, run 50641325908) saved before in HyOS990
+  `out/flash/f41/recovery-backup-20261222.img`; the owner wrote it back with Odin from Download mode (`.tar` of it in the same
+  folder) and it started.
+  - Cause, from the logs of that recovery (pstore `dmesg-ramoops-0`, `last_kmsg`, HyOS990 CACHE slots): S-Boot printed
+    `kernel size = 0x24be800, ramdisk size = 0x10a0000` and `Updating device tree @0x8a000000`; the ramdisk is loaded at
+    `0x89000000` (`linux,initrd-start`), so anything past 16 MiB is overwritten by the device tree. The new ramdisk had
+    17,432,248 bytes (the working one 12,923,424): the kernel logged `rootfs image is not initramfs (XZ-compressed data is
+    corrupt)`, went on without it and panicked at 7.6 s in `gpu_dvfs_get_step` from `exynos_gpu_cooling_init` (the Mali probe
+    had not run yet; NULL + 0x18), before any userspace, so the CACHE collector never ran for those boots.
+  - Fix: no nano (`TW_EXCLUDE_NANO`, `FOX_EXCLUDE_NANO_EDITOR`), no bash (`TW_EXCLUDE_BASH`, `FOX_BUILD_BASH=0`), no NTFS-3G
+    and no fastbootd (also unsafe here: without a boot control HAL it only sees metadata slot 0). Measured on that ramdisk
+    (each removed alone, same xz settings): nano 350 KB, bash 375 KB, NTFS-3G 148 KB, fastbootd 90 KB; also measured but kept:
+    the SKPM TA 71 KB and the unused `libclang_rt.ubsan_standalone` 186 KB (added unconditionally by the OrangeFox prebuilt
+    makefile). The workflow now reads the ramdisk size from the boot header and fails above 16,777,216 bytes (checked: the
+    failed image gives 17,432,248, the working one 12,923,424).

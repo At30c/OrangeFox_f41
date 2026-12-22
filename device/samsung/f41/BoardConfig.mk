@@ -109,6 +109,14 @@ TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_USE_FSCRYPT_POLICY := 2
 # The TEE blobs only fit with an xz ramdisk (OrangeFox_y2s: 21.5 MB gzip, 13.0 MB xz).
 BOARD_RAMDISK_USE_XZ := true
+# The compressed ramdisk must stay at or below 16 MiB: S-Boot of the F41/M21s loads it at 0x89000000
+# and then writes the device tree at 0x8a000000 ("Updating device tree @0x8a000000" in its log), over
+# anything longer. The first image with the TEE files had 17,432,248 bytes: the kernel found the xz
+# data corrupt, ran without its initramfs and panicked in exynos_gpu_cooling_init (22/12/2026). So
+# no nano, bash or NTFS-3G (about 870 KB compressed), and no fastbootd (device.mk); the workflow
+# refuses a larger ramdisk.
+TW_EXCLUDE_NANO := true
+TW_EXCLUDE_BASH := true
 
 # Recovery
 TARGET_RECOVERY_PIXEL_FORMAT := ABGR_8888
@@ -131,7 +139,6 @@ TW_BACKUP_EXCLUSIONS := /data/fonts/files
 TW_EXCLUDE_APEX := true
 TW_EXCLUDE_DEFAULT_USB_INIT := true
 TW_ENABLE_FS_COMPRESSION := true
-TW_INCLUDE_NTFS_3G := true
 TW_INCLUDE_LIBRESETPROP := true
 TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_REPACKTOOLS := true

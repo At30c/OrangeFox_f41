@@ -37,3 +37,8 @@ export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
 
 # Super partition tools (lpdump/lptools) for the logical partitions.
 export OF_ENABLE_LPTOOLS=1
+
+# Ramdisk at or below 16 MiB (S-Boot writes the device tree right after it; BoardConfig.mk): no bash
+# and no nano editor.
+export FOX_BUILD_BASH=0
+export FOX_EXCLUDE_NANO_EDITOR=1

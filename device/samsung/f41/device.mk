@@ -17,10 +17,9 @@ PRODUCT_SHIPPING_API_LEVEL := 29
 # Dynamic partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
-# fastbootd
-PRODUCT_PACKAGES += \
-    android.hardware.fastboot@1.0-impl-mock \
-    fastbootd
+# No fastbootd: the ramdisk must stay under 16 MiB (BoardConfig.mk), and the recovery fastbootd has no
+# boot control HAL, so on the HyOS990 virtual A/B layout it only sees metadata slot 0 (HyOS990
+# docs/wifi-display.md); images are written from the recovery shell instead.
 
 # Screen
 TARGET_SCREEN_WIDTH := 1080

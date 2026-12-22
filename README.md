@@ -25,7 +25,9 @@ the project.**
 
   `scripts/build_helpers.sh` builds `hyos_slot` and `hyos_fscrypt_keyring` with the NDK of HyOS990.
 
-Built only on GitHub Actions (`.github/workflows/build.yml`); the images are artifacts of the run.
+Built only on GitHub Actions (`.github/workflows/build.yml`); the images are artifacts of the run. The compressed
+ramdisk must stay at or below 16 MiB (S-Boot writes the device tree right after it; the workflow checks it), so this
+recovery has no nano, bash, NTFS-3G or fastbootd.
 
 ## Credits
 
