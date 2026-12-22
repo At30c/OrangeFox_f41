@@ -10,8 +10,9 @@ the project.**
   (`scripts/exynos9611_kernel.sh`): `device/samsung/f41/prebuilt/` (`origin.txt`, `SHA256SUMS`).
 - **Format Data:** F2FS with project quota and casefold, as Android 17 needs (from
   [OrangeFox_y2s](https://github.com/At30c/OrangeFox_y2s)).
-- **Decryption** (since 22/12/2026, to be confirmed on the device): the HyOS990 `/data` (FBE v2 + metadata encryption of the
-  LineageOS f41 vendor), with the TEEGRIS keymaster and a HIDL gatekeeper for a PIN, as in OrangeFox_y2s.
+- **Decryption** (since 22/12/2026, tested on an M21s): the HyOS990 `/data` (FBE v2 + metadata encryption of the
+  LineageOS f41 vendor), with the TEEGRIS keymaster and a HIDL gatekeeper for a PIN, as in OrangeFox_y2s. The PIN can
+  also be given over adb: `adb shell twrp decrypt <PIN>`.
   `scripts/import_tee.sh` copies the TEE files from a HyOS990 checkout next to this one.
 - **A/B slots** (since 22/12/2026): the recovery reads the HyOS990 slot table in `misc` and mounts the partitions of the
   right slot (`system_a` or `system_b`...): the last booted slot when it is confirmed, otherwise the confirmed one, so
@@ -27,7 +28,7 @@ the project.**
 
 Built only on GitHub Actions (`.github/workflows/build.yml`); the images are artifacts of the run. The compressed
 ramdisk must stay at or below 16 MiB (S-Boot writes the device tree right after it; the workflow checks it), so this
-recovery has no nano, bash, NTFS-3G or fastbootd.
+recovery has no nano or NTFS-3G. Its fastbootd does not know the A/B slots yet: do not flash logical partitions with it.
 
 ## Credits
 

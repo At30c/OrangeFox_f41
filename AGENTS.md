@@ -73,3 +73,22 @@ Rules: those of HyOS990 (`AGENTS.md` there). Everything here in English; credit 
     the SKPM TA 71 KB and the unused `libclang_rt.ubsan_standalone` 186 KB (added unconditionally by the OrangeFox prebuilt
     makefile). The workflow now reads the ramdisk size from the boot header and fails above 16,777,216 bytes (checked: the
     failed image gives 17,432,248, the working one 12,923,424).
+- 22/12/2026 — **Decryption and slots work on the M21s.** Run 51012879804 (commit `6cce8f5`): ramdisk 16,382,132 bytes (395 KB
+  below the limit), header 17.0.0/2026-11, AVB verified, same kernel, TEE files equal to `TEE-SHA256SUMS`. Correction to the
+  entry above: only nano and NTFS-3G left the ramdisk; OrangeFox still copies a prebuilt `sbin/bash` and the TWRP base still
+  builds `system/bin/fastbootd` (dynamic partitions). Written from the previous recovery (root `dd`, read back `ddfd86b4…`;
+  owner's approval), then `adb reboot recovery`:
+  - starts normally; `hyos.recovery.slot=_a` from the misc table (`_a` confirmed, `_b` unbootable), the eight `_a` logical
+    partitions mapped, `ro.boot.slot_suffix` deleted after `orangefox.postinit.status=1` (exec exited 0);
+  - tzdaemon and tzts Ready, keymaster, gatekeeper and keystore2 running; "Successfully decrypted metadata encrypted data
+    partition with new block device: '/dev/block/dm-8'", "password type: PIN", user 0 locked until the PIN;
+  - the PIN given with `adb shell twrp decrypt <PIN>` (the owner's request): "User 0 Decrypted Successfully", `/sdcard`
+    lists DCIM, Download, MIUI... with their real names;
+  - `twrp mount /system_root` and `/vendor` mount `system_a` and `vendor_a` (EROFS; `ro.hyos.version=0.3.3`). At start-up
+    TWRP logged "Failed to mount '/vendor' (Permission denied)" and "Unable to parse vendor fstab"; the decryption used the
+    `recovery.fstab` flags and the later mounts work. Not investigated.
+  - The keymaster logged its ICCC root of trust (`os_patchlevel 427`, boot and vendor 0), the bootloader info (202611,
+    20261101, 20190101) and "swd_configure: invalid os_version or os_patchlevel"; no key upgrade in the recovery log.
+  - `twrp` CLI commands queue behind the GUI: a `twrp mount` sent while the PIN page was open waited until the page closed.
+  - Pending: a system boot afterwards to confirm the keys still open `/data` there; fastbootd with the A/B slots (owner's
+    request: it needs a boot control HAL in the recovery, HyOS990 `scripts/bootctl_build.sh`, and ramdisk room).

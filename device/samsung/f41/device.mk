@@ -17,9 +17,10 @@ PRODUCT_SHIPPING_API_LEVEL := 29
 # Dynamic partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
-# No fastbootd: the ramdisk must stay under 16 MiB (BoardConfig.mk), and the recovery fastbootd has no
-# boot control HAL, so on the HyOS990 virtual A/B layout it only sees metadata slot 0 (HyOS990
-# docs/wifi-display.md); images are written from the recovery shell instead.
+# fastbootd is not added here any more (22/12/2026), but the TWRP base still builds it for dynamic
+# partitions (system/bin/fastbootd is in the run 51012879804 ramdisk). Without a boot control HAL in
+# the recovery it only sees metadata slot 0 of the HyOS990 virtual A/B layout (HyOS990
+# docs/wifi-display.md): do not flash logical partitions with it until the recovery has one.
 
 # Screen
 TARGET_SCREEN_WIDTH := 1080
