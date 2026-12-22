@@ -1,2 +1,9 @@
 # TWRP
 ro.twrp.ext.v2=1
+
+# Encryption (LineageOS f41 vendor values, also read on the M21s on 22/12/2026). The vendor's
+# ro.crypto.metadata_init_delete_all_keys.enabled is left out: the recovery never creates the
+# metadata key, and it must not ask the keymaster to delete keys.
+ro.crypto.dm_default_key.options_format.version=2
+ro.crypto.volume.metadata.method=dm-default-key
+ro.crypto.volume.options=aes-256-xts:aes-256-cts:v2

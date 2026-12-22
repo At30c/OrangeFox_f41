@@ -1,0 +1,30 @@
+<!--
+    HyOS990 OrangeFox for the Galaxy F41/M21s: the HALs the recovery starts for decryption
+    (init.recovery.exynos9611.rc), so hwservicemanager accepts their registration.
+-->
+<manifest version="4.0" type="device" target-level="6">
+    <!-- Samsung TEEGRIS keymaster 4.0 of the LineageOS f41 vendor (no StrongBox on this phone). -->
+    <hal format="hidl">
+        <name>android.hardware.keymaster</name>
+        <transport>hwbinder</transport>
+        <version>4.0</version>
+        <interface>
+            <name>IKeymasterDevice</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <!-- HIDL gatekeeper over the LineageOS TEEGRIS backend (HyOS990 scripts/gatekeeper_build.sh f41). -->
+    <hal format="hidl">
+        <name>android.hardware.gatekeeper</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>IGatekeeper</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <sepolicy>
+        <version>30.0</version>
+    </sepolicy>
+    <kernel target-level="6"/>
+</manifest>

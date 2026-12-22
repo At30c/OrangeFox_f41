@@ -10,8 +10,20 @@ the project.**
   (`scripts/exynos9611_kernel.sh`): `device/samsung/f41/prebuilt/` (`origin.txt`, `SHA256SUMS`).
 - **Format Data:** F2FS with project quota and casefold, as Android 17 needs (from
   [OrangeFox_y2s](https://github.com/At30c/OrangeFox_y2s)).
-- **No decryption:** an encrypted `/data` does not open; Format Data works. It needs the TEE files of this phone.
-- **Partitions:** logical partitions without a slot suffix (LineageOS). The HyOS990 A/B names come later.
+- **Decryption** (since 22/12/2026, to be confirmed on the device): the HyOS990 `/data` (FBE v2 + metadata encryption of the
+  LineageOS f41 vendor), with the TEEGRIS keymaster and a HIDL gatekeeper for a PIN, as in OrangeFox_y2s.
+  `scripts/import_tee.sh` copies the TEE files from a HyOS990 checkout next to this one.
+- **A/B slots** (since 22/12/2026): the recovery reads the HyOS990 slot table in `misc` and mounts the partitions of the
+  right slot (`system_a` or `system_b`...): the last booted slot when it is confirmed, otherwise the confirmed one, so
+  after an update that did not finish booting it shows the old, working system. From the OrangeFox terminal or adb:
+
+  ```sh
+  hyos_slot                  # both slots, the next boot and the slot the recovery uses
+  hyos_slot set-active _a    # boot _a next (priority 15, 6 tries)
+  hyos_slot unbootable _b    # _b never boots (refused if _a cannot boot either)
+  ```
+
+  `scripts/build_helpers.sh` builds `hyos_slot` and `hyos_fscrypt_keyring` with the NDK of HyOS990.
 
 Built only on GitHub Actions (`.github/workflows/build.yml`); the images are artifacts of the run.
 

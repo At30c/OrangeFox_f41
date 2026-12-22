@@ -18,3 +18,41 @@ Rules: those of HyOS990 (`AGENTS.md` there). Everything here in English; credit 
   - The USB drops once when the start-up ends and MTP is turned on; it is not a reboot (same boot count).
   - Screen and touch confirmed by the owner, after the panel was blanked by the 2 minute timeout and woken again.
   - Pending: Format Data, installing a ROM, the reboot redirection.
+- 22/12/2026 — **Decryption and A/B slots** (owner: "corrigir o recovery para conseguir ler a data e para ele identificar as
+  partições A/B", after the first HyOS990 VABC OTA on the M21s left slot `_b` in a loop with no way to read `/data` or
+  change the slot from the recovery; HyOS990 `devices/f41/AGENTS.md`). Ported from OrangeFox_y2s. Not built or tested yet.
+  - Decryption: `BoardConfig.mk` crypto flags (`TW_INCLUDE_CRYPTO`, `_FBE`, `TW_INCLUDE_FBE_METADATA_DECRYPT`,
+    `TW_USE_FSCRYPT_POLICY := 2`); `/data` in `recovery.fstab` with the flags of the vendor `fstab.exynos9611`; the three
+    `ro.crypto.*` values in `vendor.prop` (`metadata_init_delete_all_keys` left out on purpose). New `scripts/import_tee.sh`
+    copies from the LineageOS f41 vendor extracted by HyOS990 (`lineage-24.0-20261024-UNOFFICIAL-f41`): tzdaemon,
+    tzts_daemon, the Samsung keymaster 4.0 (no StrongBox on this phone), the 27 vendor libraries of their DT_NEEDED
+    closure (`libcrypto-tm`, `libiwt`, `libshim_crypto` instead of the S20+ `libcrypto-v33`), the TAs root 010081/020081,
+    SKM, SKPM, KEYMST, GATEKE and the three TA drivers (the ICCC one, `\0STST\x0b`, is a driver here) and the vendor
+    `ueventd.rc` (`/dev/tzdev` 0666); plus the HIDL 1.0 gatekeeper of HyOS990 `scripts/gatekeeper_build.sh f41 --output
+    out/gatekeeper/f41` (SHA-256 `c16de828…`, linked against the f41 vendor), installed under the LineageOS path because
+    TEEGRIS authenticates the client by it. 41 files, 9,126,134 bytes (`vendor/TEE-SHA256SUMS`, `TEE-ORIGIN`).
+    `init.recovery.exynos9611.rc`: `efs` mount, TEE directories, tzdaemon on post-fs, then property triggers for tzts,
+    the keymaster and the gatekeeper (no `wait_for_prop`); `src/fscrypt_keyring` (the "fscrypt" session keyring the TWRP
+    vold needs) by `exec` on `fs`. VINTF: `vendor/etc/vintf/manifest.xml` (keymaster 4.0 default, gatekeeper 1.0) and the
+    framework manifest of OrangeFox_y2s.
+  - Header: 17.0.0 and `PLATFORM_SECURITY_PATCH` 2026-11-01 kept. Read on the M21s: boot header 17.0.0/2026-10, system
+    `ro.build.version.security_patch` 2026-11-01, recovery 17.0.0/2026-11. Equal or higher than the key is safe (a
+    higher level makes TWRP upgrade the key blob on its copy in `/tmp`); lower is refused.
+  - A/B: new `src/hyos_slot/hyos_slot.c` (`system/bin/hyos_slot`): reads and changes the `bootloader_control` at offset
+    2048 of `misc` that the HyOS990 kernel (9611 patch `0001`) uses; `status`, `recovery-slot`, `set-active` (as
+    libboot_control: priority 15, 6 tries, the other slot below 15), `unbootable` (refused when the other slot cannot
+    boot, unless `--force`), `--misc FILE`. Only the slot bytes and the CRC change. `recovery-slot`: the last booted slot
+    when confirmed, else the confirmed slot with the highest priority, else the last booted, else the next boot.
+    `system/bin/hyos_slot_suffix.sh` (on `fs`) sets `ro.boot.slot_suffix` and `hyos.recovery.slot` to it, logs it to
+    kmsg and, for `_b`, rewrites the `_a` names of `recovery.fstab` and `twrp.flags`; on `orangefox.postinit.status=1`
+    it deletes `ro.boot.slot_suffix` again (ROM ZIPs name `system_a`; OrangeFox_y2s). `recovery.fstab` now names the
+    eight HyOS990 logical partitions of slot `_a` (was the bare LineageOS names, which no longer exist after the
+    HyOS990 install), `twrp.flags` the `_a` mapper devices (TWRP takes the block device from it), plus `system_ext`.
+    `scripts/build_helpers.sh` builds both helpers with the HyOS990 NDK r25c (`hyos_slot` `bccf9f40…`,
+    `hyos_fscrypt_keyring` `e898aaba…`).
+  - Checks: `hyos_slot` host test (gcc, `-Werror`) on copies of the M21s misc backup of 21/12: the state before that
+    day's change gives next boot `_b` and recovery `_a`; `unbootable _b` and `set-active _a` change only the 32 table
+    bytes, CRCs equal to an independent Perl decoder; no-bootable-slot and invalid-table writes refused. On the M21s (read
+    only): the NDK build reads the real table (`_a` active and confirmed, CRC `d73fd87c`), and the phone's toybox `sed`
+    turns the 13 fstab and 10 flags lines to `_b` and nothing else (also checked with GNU diff).
+  - Not done: OrangeFox_y2s keeps its fixed `_a` names (could take the same tool).

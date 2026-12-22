@@ -91,14 +91,23 @@ BOARD_PARTITION_LIST := $(call to-upper, $(BOARD_SAMSUNG_DYNAMIC_PARTITIONS_PART
 $(foreach p, $(BOARD_PARTITION_LIST), $(eval BOARD_$(p)IMAGE_FILE_SYSTEM_TYPE := ext4))
 $(foreach p, $(BOARD_PARTITION_LIST), $(eval TARGET_COPY_OUT_$(p) := $(call to-lower, $(p))))
 
-# No decryption in this first version: it needs the TEEGRIS blobs of this phone (OrangeFox_y2s
-# scripts/import_tee.sh shows how). /data opens only after Format Data.
+# Encryption (metadata + FBE v2 of the LineageOS f41 vendor), with the TEEGRIS keymaster and a
+# HIDL gatekeeper (scripts/import_tee.sh), as in OrangeFox_y2s. The TEEGRIS keymaster binds the
+# keys to an OS version and patch level: a lower version or patch than the key's makes it refuse
+# the key, a higher one makes TWRP upgrade it, which it does on a copy in /tmp. On the M21s
+# (22/12/2026) the HyOS990 boot header says 17.0.0/2026-10 and the system 2026-11-01: 17.0.0 and
+# 2026-11 here are equal or higher than both. The vendor patch is the LineageOS f41 vendor one.
 PLATFORM_VERSION := 99.87.36
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
 PLATFORM_SECURITY_PATCH := 2026-11-01
 BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 VENDOR_SECURITY_PATCH := 2023-08-01
 BOARD_USES_METADATA_PARTITION := true
+TW_INCLUDE_CRYPTO := true
+TW_INCLUDE_CRYPTO_FBE := true
+TW_INCLUDE_FBE_METADATA_DECRYPT := true
+TW_USE_FSCRYPT_POLICY := 2
+# The TEE blobs only fit with an xz ramdisk (OrangeFox_y2s: 21.5 MB gzip, 13.0 MB xz).
 BOARD_RAMDISK_USE_XZ := true
 
 # Recovery

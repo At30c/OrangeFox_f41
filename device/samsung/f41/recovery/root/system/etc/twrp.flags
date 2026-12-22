@@ -30,17 +30,21 @@
 /dtbo               emmc         /dev/block/by-name/dtbo              flags=display="DTBO";backup=1;flashimg=1;
 /recovery           emmc         /dev/block/by-name/recovery          flags=display="Recovery";backup=1;flashimg=1;
 
+# HyOS990 (virtual A/B): logical partitions of slot _a; system/bin/hyos_slot_suffix.sh rewrites
+# these names to _b at start-up when the recovery uses slot _b (see recovery.fstab).
 # Direct image wipeing
-/system             ext4         /dev/block/mapper/system            flags=display="System";wipeingui;
-/odm                ext4         /dev/block/mapper/odm               flags=display="ODM";wipeingui;
-/product            ext4         /dev/block/mapper/product           flags=display="Product";wipeingui;
-/vendor             ext4         /dev/block/mapper/vendor            flags=display="Vendor";wipeingui;
+/system             ext4         /dev/block/mapper/system_a          flags=display="System";wipeingui;
+/system_ext         ext4         /dev/block/mapper/system_ext_a      flags=display="System_ext";wipeingui;
+/odm                ext4         /dev/block/mapper/odm_a             flags=display="ODM";wipeingui;
+/product            ext4         /dev/block/mapper/product_a         flags=display="Product";wipeingui;
+/vendor             ext4         /dev/block/mapper/vendor_a          flags=display="Vendor";wipeingui;
 
 # Direct image flashing
-/system_image       emmc         /dev/block/mapper/system            flags=display="System Image";backup=1;flashimg=1;
-/odm_image          emmc         /dev/block/mapper/odm               flags=display="ODM Image";backup=1;flashimg=1;
-/product_image      emmc         /dev/block/mapper/product           flags=display="Product Image";backup=1;flashimg=1;
-/vendor_image       emmc         /dev/block/mapper/vendor            flags=display="Vendor Image";backup=1;flashimg=1;
+/system_image       emmc         /dev/block/mapper/system_a          flags=display="System Image";backup=1;flashimg=1;
+/system_ext_image   emmc         /dev/block/mapper/system_ext_a      flags=display="System_ext Image";backup=1;flashimg=1;
+/odm_image          emmc         /dev/block/mapper/odm_a             flags=display="ODM Image";backup=1;flashimg=1;
+/product_image      emmc         /dev/block/mapper/product_a         flags=display="Product Image";backup=1;flashimg=1;
+/vendor_image       emmc         /dev/block/mapper/vendor_a          flags=display="Vendor Image";backup=1;flashimg=1;
 
 # Etc
 /modem              emmc         /dev/block/by-name/radio            flags=display="Modem";backup=1;
