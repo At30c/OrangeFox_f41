@@ -112,4 +112,13 @@ Rules: those of HyOS990 (`AGENTS.md` there). Everything here in English; credit 
     runs the script again (sets the suffix when missing) and restarts fastbootd, so the HAL sees the slot whatever the order
     (also for fastboot entered from the running recovery). The current slot is the one the recovery uses (`hyos_slot
     recovery-slot`).
+  - Run 51032400930 (commit `fecaef8`, image `7b00ed5f…`, ramdisk 16,400,400 bytes, boot HAL and fastboot mock in it) written
+    from the system (read back equal; owner's approval). `adb reboot fastboot` started fastbootd (Windows sees "SAMSUNG
+    Android Bootloader Interface"), but `slot-count 0`, empty `current-slot`, `has-slot:system no` (`is-logical:system_a
+    yes`). Back in recovery (`fastboot reboot recovery`), fastbootd started by hand logged the cause: "VINTF parse error:
+    Illformed file: /vendor/etc/vintf/manifest.xml: ... Passthrough HALs requires arch attribute". The whole recovery
+    manifest was unreadable, so the boot HAL had no transport, and the keymaster, gatekeeper and health HALs could not
+    register either (restart loop, `/data` closed in that recovery; the system is not affected). `ro.boot.slot_suffix`
+    itself was set (`_a`). Fix: `<transport arch="64">passthrough</transport>`, and the workflow refuses a passthrough HAL
+    without `arch` in the recovery manifests.
 
