@@ -95,3 +95,21 @@ Rules: those of HyOS990 (`AGENTS.md` there). Everything here in English; credit 
     not break or upgrade the keys.
   - Pending: fastbootd with the A/B slots (owner's request: it needs a boot control HAL in the recovery, HyOS990
     `scripts/bootctl_build.sh`, and ramdisk room).
+- 22/12/2026 — **fastbootd with the A/B slots** (owner's request). Not built or tested yet.
+  - The HyOS990 boot control HAL is AIDL (`android.hardware.boot-service.default`), while the fastbootd of this Android 12.1
+    base only talks to the HIDL `IBootControl` 1.x (it reads the current slot from the HAL, and without one it saw metadata
+    slot 0). `device.mk` now adds the AOSP default HIDL HAL for the recovery (`android.hardware.boot@1.2-impl.recovery`,
+    libboot_control: the bootloader_control at offset 2048 of misc, the table of the HyOS990 kernel and `hyos_slot`),
+    loaded passthrough inside fastbootd as AOSP recovery images do and declared passthrough in the recovery VINTF manifest;
+    `fastbootd` and `android.hardware.fastboot@1.0-impl-mock` are listed again (the TWRP base built fastbootd anyway).
+  - Read in the fox_12.1 sources first: every TWRP use of a boot HAL (`Set_Active_Slot`, which writes the active slot at
+    start-up, and the slot UI) is under `#ifdef AB_OTA_UPDATER`, which this device does not set, so the recovery still
+    never changes the slot by itself. In fastboot mode (`--fastboot` from the BCB) `startupArgs` sets
+    `sys.usb.config=fastboot` early, init starts fastbootd, and `process_fastbootd_mode` shows the fastboot page; the OrangeFox
+    startup script sets `orangefox.postinit.status`.
+  - libboot_control takes the current slot from `ro.boot.slot_suffix`, which `hyos_slot_suffix.sh` sets on `fs` and deletes
+    after start-up: the "clear" step now does nothing while `sys.usb.config=fastboot`, and a new rc action on that property
+    runs the script again (sets the suffix when missing) and restarts fastbootd, so the HAL sees the slot whatever the order
+    (also for fastboot entered from the running recovery). The current slot is the one the recovery uses (`hyos_slot
+    recovery-slot`).
+

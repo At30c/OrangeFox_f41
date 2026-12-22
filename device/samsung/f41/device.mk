@@ -17,10 +17,16 @@ PRODUCT_SHIPPING_API_LEVEL := 29
 # Dynamic partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
-# fastbootd is not added here any more (22/12/2026), but the TWRP base still builds it for dynamic
-# partitions (system/bin/fastbootd is in the run 51012879804 ramdisk). Without a boot control HAL in
-# the recovery it only sees metadata slot 0 of the HyOS990 virtual A/B layout (HyOS990
-# docs/wifi-display.md): do not flash logical partitions with it until the recovery has one.
+# fastbootd. Without a boot control HAL it only saw metadata slot 0 of the HyOS990 virtual A/B layout
+# (HyOS990 docs/wifi-display.md). The AOSP default HIDL boot control HAL (hardware/interfaces boot 1.2,
+# libboot_control: the bootloader_control at offset 2048 of misc, the table the HyOS990 kernel reads)
+# is loaded passthrough inside fastbootd, the way AOSP recovery images do; it takes the current slot
+# from ro.boot.slot_suffix (system/bin/hyos_slot_suffix.sh). TWRP itself only calls a boot HAL with
+# AB_OTA_UPDATER, which this device does not set, so the recovery never changes the slot by itself.
+PRODUCT_PACKAGES += \
+    android.hardware.boot@1.2-impl.recovery \
+    android.hardware.fastboot@1.0-impl-mock \
+    fastbootd
 
 # Screen
 TARGET_SCREEN_WIDTH := 1080

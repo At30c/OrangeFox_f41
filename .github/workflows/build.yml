@@ -89,6 +89,9 @@ jobs:
           rd=$(od -An -t u4 -j 16 -N 4 out/target/product/f41/recovery.img | tr -d ' ')
           echo "Ramdisk: $rd bytes, limit 16777216 ($((16777216 - rd)) bytes left)"
           [ "$rd" -le 16777216 ] || { echo "Error: the ramdisk is larger than 16 MiB" >&2; exit 1; }
+          # fastbootd needs the boot control HAL for the A/B slots (device.mk).
+          ls -l out/target/product/f41/recovery/root/system/lib64/hw/ | grep -i -E 'boot|fastboot' \
+            || echo "Warning: no boot control HAL in the recovery"
           cp out/target/product/f41/recovery.img "$GITHUB_WORKSPACE/release/OrangeFox_f41_recovery.img"
           for zip in out/target/product/f41/OrangeFox*.zip; do
             [ -f "$zip" ] && cp "$zip" "$GITHUB_WORKSPACE/release/"

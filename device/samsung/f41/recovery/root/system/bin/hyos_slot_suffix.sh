@@ -13,8 +13,10 @@
 # "clear" (once OrangeFox finished its start-up): deletes ro.boot.slot_suffix again, because the AOSP
 # updater appends it to the names of ROM packages that already say system_a (system_a_a, OrangeFox_y2s
 # 29/11/2026; HyOS990 package.sh refuses to install while it is set). hyos.recovery.slot keeps it.
+# In fastboot mode it stays: the boot control HAL of fastbootd reads it to know the current slot.
 # By At30c, Apache-2.0.
 if [ "$1" = clear ]; then
+    [ "$(getprop sys.usb.config)" != fastboot ] || exit 0
     [ -z "$(getprop ro.boot.slot_suffix)" ] || /system/bin/resetprop --delete ro.boot.slot_suffix
     exit 0
 fi

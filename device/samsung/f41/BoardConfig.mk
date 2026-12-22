@@ -113,9 +113,9 @@ BOARD_RAMDISK_USE_XZ := true
 # and then writes the device tree at 0x8a000000 ("Updating device tree @0x8a000000" in its log), over
 # anything longer. The first image with the TEE files had 17,432,248 bytes: the kernel found the xz
 # data corrupt, ran without its initramfs and panicked in exynos_gpu_cooling_init (22/12/2026). So
-# no nano or NTFS-3G; the bash switches below did not remove OrangeFox's prebuilt sbin/bash, and the
-# TWRP base keeps fastbootd (device.mk). Run 51012879804: 16,382,132 bytes. The workflow refuses a
-# larger ramdisk.
+# no nano or NTFS-3G; the bash switches below did not remove OrangeFox's prebuilt sbin/bash, and
+# fastbootd stays (device.mk, with a boot control HAL since 22/12/2026). Run 51012879804: 16,382,132
+# bytes. The workflow refuses a larger ramdisk.
 TW_EXCLUDE_NANO := true
 TW_EXCLUDE_BASH := true
 

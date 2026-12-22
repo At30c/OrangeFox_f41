@@ -23,6 +23,16 @@
             <instance>default</instance>
         </interface>
     </hal>
+    <!-- AOSP default boot control HAL, passthrough in fastbootd (device.mk). -->
+    <hal format="hidl">
+        <name>android.hardware.boot</name>
+        <transport>passthrough</transport>
+        <version>1.2</version>
+        <interface>
+            <name>IBootControl</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
     <sepolicy>
         <version>30.0</version>
     </sepolicy>

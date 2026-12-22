@@ -28,7 +28,11 @@ the project.**
 
 Built only on GitHub Actions (`.github/workflows/build.yml`); the images are artifacts of the run. The compressed
 ramdisk must stay at or below 16 MiB (S-Boot writes the device tree right after it; the workflow checks it), so this
-recovery has no nano or NTFS-3G. Its fastbootd does not know the A/B slots yet: do not flash logical partitions with it.
+recovery has no nano or NTFS-3G.
+
+**fastbootd** (since 22/12/2026, to be confirmed on the device): `adb reboot fastboot` (or Reboot → Fastboot) starts the
+recovery in fastbootd mode with the AOSP boot control HAL, so `fastboot getvar current-slot`, `fastboot set_active a|b`
+and flashing logical partitions use the HyOS990 slots (the slot the recovery uses, see A/B slots above).
 
 ## Credits
 
